@@ -8,7 +8,9 @@ import { categories, seedProfiles, sampleReviews } from './catalog.mjs';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const publicDir = resolve(root, 'public');
-const dataDir = resolve(process.env.KADR_DATA_DIR || resolve(root, 'data'));
+// const dataDir = resolve(process.env.KADR_DATA_DIR || resolve(root, 'data'));
+const dataDir = resolve(process.env.KADR_DATA_DIR || (process.env.VERCEL ? '/tmp/kadr-data' : resolve(root, 'data')));
+
 mkdirSync(dataDir, { recursive: true, mode: 0o700 });
 const db = new DatabaseSync(resolve(dataDir, 'kadr.sqlite'));
 db.exec(`
@@ -579,7 +581,28 @@ const types = {
   '.json': 'application/json; charset=utf-8', '.webmanifest': 'application/manifest+json',
   '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8',
 };
-createServer(async (req, res) => {
+// createServer(async (req, res) => {
+//   res.setHeader('X-Content-Type-Options', 'nosniff');
+//   res.setHeader('Referrer-Policy', 'same-origin');
+//   try {
+//     const url = new URL(req.url, 'http://localhost');
+//     const path = decodeURIComponent(url.pathname);
+//     if (path.startsWith('/api/')) return await api(requestContext(req, res), path, url.searchParams);
+//     if (!['GET', 'HEAD'].includes(req.method)) throw fault(405, 'Метод недоступен.');
+//     const file = resolve(publicDir, '.' + (path === '/' ? '/index.html' : path));
+//     if (!file.startsWith(publicDir + sep) || !existsSync(file) || !statSync(file).isFile()) throw fault(404, 'Страница не найдена.');
+//     res.writeHead(200, {
+//       'Content-Type': types[extname(file)] || 'application/octet-stream',
+//       'Cache-Control': /\.(woff2|webp|png)$/.test(file) ? 'public, max-age=86400' : 'no-cache',
+//     });
+//     if (req.method === 'HEAD') return res.end();
+//     createReadStream(file).pipe(res);
+//   } catch (error) {
+//     if (!error.status) console.error(error);
+//     if (!res.headersSent) json(res, { error: error.status ? error.message : 'Не удалось выполнить действие. Попробуйте ещё раз.' }, error.status || 500);
+//   }
+// }).listen(Number(process.env.PORT || 3000), '0.0.0.0');
+async function handler(req, res) {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'same-origin');
   try {
@@ -599,4 +622,10 @@ createServer(async (req, res) => {
     if (!error.status) console.error(error);
     if (!res.headersSent) json(res, { error: error.status ? error.message : 'Не удалось выполнить действие. Попробуйте ещё раз.' }, error.status || 500);
   }
-}).listen(Number(process.env.PORT || 3000), '0.0.0.0');
+}
+
+export default handler;
+
+if (!process.env.VERCEL) {
+  createServer(handler).listen(Number(process.env.PORT || 3000), '0.0.0.0');
+}
