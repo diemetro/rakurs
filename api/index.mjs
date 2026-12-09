@@ -1,2 +1,2 @@
-import handler from '../server.mjs';
+import handler from '../app.mjs';
 export default handler;
