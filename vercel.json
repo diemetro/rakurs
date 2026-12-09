@@ -1,6 +1,6 @@
 {
   "version": 2,
   "rewrites": [
-    { "source": "/(.*)", "destination": "/server.mjs" }
+    { "source": "/api/(.*)", "destination": "/api/index.mjs" }
   ]
 }

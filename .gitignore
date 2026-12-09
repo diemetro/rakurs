@@ -1,1 +1,41 @@
-/data/
+# Зависимости
+node_modules/
+.pnp
+.pnp.js
+
+# Папки с готовой сборкой (билд)
+dist/
+build/
+.next/
+out/
+
+# Переменные окружения и секреты (API-ключи, пароли)
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Логи и кэш
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.npm
+.eslintcache
+.cache/
+
+# Системные файлы ОС
+.DS_Store
+Thumbs.db
+
+# Настройки редакторов и IDE
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+/data

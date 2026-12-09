@@ -1,8 +1,11 @@
 {
   "name": "rakurs",
-  "version": "1.0.0",
   "private": true,
   "type": "module",
-  "scripts": { "start": "node server.mjs" },
-  "engines": { "node": ">=24" }
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.14.0"
+  }
 }
